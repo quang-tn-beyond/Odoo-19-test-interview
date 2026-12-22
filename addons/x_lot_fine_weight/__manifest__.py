@@ -10,6 +10,7 @@
     'depends': ['stock'],
     'data': [
         'security/security.xml',
+        'views/stock_lot_views.xml',
     ],
     'installable': True,
     'application': False,
