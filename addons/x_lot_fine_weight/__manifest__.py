@@ -8,7 +8,9 @@
     'author': 'Trần Nhật Quang',
     'license': 'LGPL-3',
     'depends': ['stock'],
-    'data': [],
+    'data': [
+        'security/security.xml',
+    ],
     'installable': True,
     'application': False,
 }

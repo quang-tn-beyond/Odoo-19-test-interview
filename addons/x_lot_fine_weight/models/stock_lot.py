@@ -1,5 +1,6 @@
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.tools import float_compare
 
 
 class StockLot(models.Model):
@@ -20,6 +21,38 @@ class StockLot(models.Model):
         store=True,
         readonly=True,
     )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        default_purity = self.default_get(['purity']).get('purity', 0.0)
+        if any(
+            float_compare(
+                vals.get('purity', default_purity) or 0.0,
+                0.0,
+                precision_digits=2,
+            ) != 0
+            for vals in vals_list
+        ):
+            self._check_purity_update_access()
+        return super().create(vals_list)
+
+    def write(self, vals):
+        if 'purity' in vals:
+            new_purity = vals['purity'] or 0.0
+            if any(
+                float_compare(lot.purity, new_purity, precision_digits=2) != 0
+                for lot in self
+            ):
+                self._check_purity_update_access()
+        return super().write(vals)
+
+    def _check_purity_update_access(self):
+        if not self.env.su and not self.env.user.has_group(
+            'x_lot_fine_weight.group_x_lot_purity_manager',
+        ):
+            raise ValidationError(self.env._(
+                'Chỉ người thuộc nhóm "Quản lý hàm lượng" mới được nhập hoặc chỉnh sửa hàm lượng.',
+            ))
 
     @api.constrains('purity')
     def _check_purity_range(self):
